@@ -1,0 +1,143 @@
+$user = Auth::user();
+        if ($user) {
+        // Lấy danh sách các biến thể đã mua trong đơn hàng đã hoàn thành
+        foreach ($sanpham as $sp) {
+    $donHoanThanh = DB::table('donhang')
+        ->where('id_NguoiMua', $user->id)
+        ->where('TrangThai', 6)
+        ->orderByDesc('id') // mới nhất trước
+        ->limit(10) // có thể tăng số lượng tùy bạn
+        ->pluck('id');
+
+    // 2. Lấy các biến thể trong các đơn đó thuộc sản phẩm này
+    $bientheVuaHoanThanh = DB::table('chitietdonhang')
+        ->whereIn('id_DonHang', $donHoanThanh)
+        ->where('id_SanPham', $sp->id)
+        ->pluck('id_BienThe')
+        ->unique()
+        ->toArray();
+
+    // 3. Lấy các id_BienThe đã đánh giá
+    $bientheDaDanhGia = DB::table('danhgia')
+        ->where('id_NguoiBinhLuan', $user->id)
+        ->where('id_SanPham', $sp->id)
+        ->pluck('id_BienThe')
+        ->unique()
+        ->toArray();
+
+    // 4. Nếu có bất kỳ biến thể vừa hoàn thành mà chưa đánh giá => hiện badge
+    $canDanhGia = false;
+    foreach ($bientheVuaHoanThanh as $id_BienThe) {
+        if (!in_array($id_BienThe, $bientheDaDanhGia)) {
+            $canDanhGia = true;
+            break;
+        }
+    }
+
+    $sp->canDanhGia = $canDanhGia;
+}
+        }
+
+ // số lượng tối đa là 2
+// $giohang = session()->get('giohang', []);
+        // $tongSoLuong = 0;
+        // foreach ($giohang as $item) {
+        //     $tongSoLuong += $item['SoLuong'];
+        // }
+
+        // if ($tongSoLuong > 2) {
+        //     return redirect()->back()->with('error', 'Bạn chỉ được mua tối đa 2 sản phẩm trong một đơn hàng.');
+        // }
+
+// tối đa 2 biến thể khác nhau
+//  $giohang = session()->get('giohang', []);
+//     $soBienTheKhacNhau = count($giohang);
+
+//     if ($soBienTheKhacNhau > 2) {
+//         return redirect()->back()->with('error', 'Bạn chỉ được mua tối đa 2 biến thể khác nhau trong một đơn hàng.');
+//     }
+// <?php
+
+$giohang = session()->get('giohang', []);
+if (!empty($giohang) && !isset($giohang[$bienThe->id])&& count($giohang) >= 2) {
+return redirect()->back()->with('error', 'Bạn chỉ được thêm tối đa 2 biến thể vào giỏ hàng.');
+}
+
+
+$SoLuong = (int) $request->SoLuong;
+        if ($SoLuong !== 1) {
+            return redirect()->back()->with('error', 'Số lượng không hợp lệ.');
+        }
+
+        if ($SoLuong > $bienThe->SoLuong) {
+            return redirect()->back()->with('error', 'Không đủ số lượng tồn kho.');
+        }
+
+        $giohang = session()->get('giohang', []);
+
+        if (isset($giohang[$bienThe->id])) {
+            return redirect()->back()->with('error', 'Sản phẩm đã tồn tại.');
+        } 
+
+if (!empty($giohang)&& count($giohang) >= 2 ) {
+                return redirect()->back()->with('error', 'Chỉ được thêm 2 biến thể vào giỏ hàng.');
+            }
+// namespace App\Http\Controllers;
+
+
+// use App\Models\cate;
+// use Illuminate\Http\Request;
+
+// class cateController extends Controller
+// {
+
+//     //HIỂN THỊ HÌNH THỨC VẬN CHUYỂN
+//     public function hienThi(Request $request)
+//     {
+//         $cate = cate::all();
+//         return view('admin.cate.listcate',['cate' => $cate]);
+//     }
+// }
+
+if ($payment->Ten === 'Thanh toán VNPAY') {
+       return redirect()->route('vnpay.payment', ['orderId' => $order->id])->withInput();
+    }
+
+
+    $provinceName = null;
+        $districtName = null;
+        $wardName = null;
+        // Test lấy tên tỉnh
+        if ($order->province_code) {
+            $res = Http::withoutVerifying()->get("https://provinces.open-api.vn/api/p/{$order->province_code}");
+            $provinceName = $res->json('name') ?? '---Không tìm thấy tỉnh---';
+        }
+
+        // Test lấy tên huyện
+        if ($order->district_code) {
+            $res = Http::withoutVerifying()->get("https://provinces.open-api.vn/api/d/{$order->district_code}");
+            $districtName = $res->json('name') ?? '---Không tìm thấy huyện---';
+        }
+
+        // Test lấy tên xã/phường
+        if ($order->district_code && $order->ward_code) {
+            $districtData = Http::withoutVerifying()
+                ->get("https://provinces.open-api.vn/api/d/{$order->district_code}?depth=2")
+                ->json();
+
+            if (!empty($districtData['wards'])) {
+                foreach ($districtData['wards'] as $ward) {
+                    if ($ward['code'] == $order->ward_code) {
+                        $wardName = $ward['name'];
+                        break;
+                    }
+                }
+            }
+    
+    }
+
+Ngân hàng: NCB
+Số thẻ: 9704198526191432198
+Tên chủ thẻ:NGUYEN VAN A
+Ngày phát hành:07/15
+Mật khẩu OTP:123456
